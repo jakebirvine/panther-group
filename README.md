@@ -42,4 +42,4 @@ When Akula releases BMP-3M, replace the upcoming aside with a second release art
 Use its own Workshop cover in assets/, description and verified listing URL.
 Keep navigation in index.html and addons.html in sync.
 
-The Flag animations player uses assets/flag-guide.mp4 (720p H.264/AAC) and flag-guide-poster.jpg from 00:24. Keep the original master outside this site.
+The Flag animations player uses assets/flag-guide.mp4 (720p H.264/AAC) and flag-handheld.jpg from 00:12. Keep the original master outside this site.
