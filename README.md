@@ -35,3 +35,11 @@ Copy one `<article class="unit">` block in `index.html`, drop the patch image in
 
 ## Adding gallery photos
 Drop the image in `assets/` and copy one `<figure class="shot">` block in the gallery section. Add `shot--feature` to make a photo the large tile.
+
+## Add-on showcase
+The Add-ons navigation link opens addons.html (Cloudflare Pages canonical path /addons).
+When Akula releases BMP-3M, replace the upcoming aside with a second release article.
+Use its own Workshop cover in assets/, description and verified listing URL.
+Keep navigation in index.html and addons.html in sync.
+
+The Flag animations player uses assets/flag-guide.mp4 (720p H.264/AAC) and flag-guide-poster.jpg from 00:24. Keep the original master outside this site.
