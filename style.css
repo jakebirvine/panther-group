@@ -233,6 +233,23 @@ main.hero .hero__inner { width: 100%; }
   padding: .45rem .75rem; border-top: 2px solid var(--yellow);
 }
 
+.gallery-addon {
+  margin-top: 1rem; display: flex; align-items: center; gap: 1.5rem;
+  background: linear-gradient(110deg, #292b2f, #191a1c);
+  border: 1px solid var(--line); text-decoration: none; padding-right: 1.5rem;
+}
+.gallery-addon img { width: 184px; height: auto; }
+.gallery-addon h3 { color: var(--text); font-size: 1.6rem; text-transform: uppercase; }
+.gallery-addon .mono { font-size: .73rem; letter-spacing: .12em; margin-bottom: .45rem; }
+.gallery-addon .btn { margin-left: auto; }
+.gallery-addon:is(:hover, :focus-visible) .btn { border-color: var(--yellow); color: var(--yellow); }
+@media (max-width: 799px) {
+  .gallery-addon { flex-direction: column; align-items: stretch; padding: 0 0 1.25rem; gap: 1.25rem; }
+  .gallery-addon img { width: 100%; max-height: 260px; object-fit: cover; object-position: center 33%; }
+  .gallery-addon > div { padding: 0 1.25rem; }
+  .gallery-addon .btn { margin: 0 1.25rem; text-align: center; }
+}
+
 .lightbox {
   border: 1px solid var(--line); background: var(--bg-alt); color: var(--text);
   padding: 0; max-width: min(1100px, 94vw); max-height: 92vh;
