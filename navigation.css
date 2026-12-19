@@ -1,0 +1,28 @@
+.menu { display: none; }
+.nav__inner { position: relative; }
+.nav__links { margin-left: auto; }
+.menu {
+  font: 500 .9rem var(--head); letter-spacing: .12em; text-transform: uppercase;
+  background: none; color: var(--text); border: 0; cursor: pointer; padding: .65rem 0;
+}
+.menu::after { content: " +"; color: var(--yellow); }
+.menu[aria-expanded="true"]::after { content: " −"; }
+@media (max-width: 980px) {
+  .menu { display: block; order: 3; }
+  .nav .btn { margin-left: auto; }
+  .nav__links {
+    display: none; position: absolute; top: 100%; inset-inline: 0;
+    padding: .5rem 1rem; background: var(--bg); border-bottom: 2px solid var(--yellow);
+  }
+  .menu[aria-expanded="true"] + .nav__links { display: block; }
+  #navigation a { display: block; padding: 1rem; border-top: 1px solid var(--line); }
+}
+@media (min-width: 981px) {
+  #navigation a { position: relative; }
+  #navigation a::after {
+    content: ""; position: absolute; inset: auto 0 -12px; height: 2px;
+    background: var(--yellow); transform: scaleX(0); transform-origin: left;
+    transition: transform .18s;
+  }
+  #navigation a:is([aria-current], :hover, :focus-visible)::after { transform: scaleX(1); }
+}

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Add-on Showcase | Panther Group</title>
   <meta name="description" content="Explore Arma Reforger add-ons by Akula of Panther Group, including Flag animations for handheld flags and planted flagpoles.">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="theme-color" content="#141516">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Panther Group">
@@ -24,31 +24,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="navigation.css">
 </head>
-<body>
+<body id="page-top">
 
   <header class="nav">
     <div class="wrap nav__inner">
-      <a href="index.html#top" class="brand">
+      <a href="index.html" class="brand">
         <img class="brand__logo" src="assets/logo.webp" alt="" width="36" height="36">
         <span class="brand__text">PANTHER <b>GROUP</b></span>
       </a>
-      <nav class="nav__links" aria-label="Main">
-        <a href="index.html#about">About</a>
-        <a href="index.html#detachments">Detachments</a>
-        <a href="index.html#gallery">Gallery</a>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
+      <nav id="navigation" class="nav__links" aria-label="Main">
+        <a href="about.html">About</a>
+        <a href="operations.html">Operations</a>
+        <a href="detachments.html">Detachments</a>
         <a class="addons-link" href="addons.html" aria-current="page">Add-ons</a>
-        <a href="index.html#recruitment">Recruitment</a>
-
-        <a href="https://discord.gg/MmGKBA5bE6" target="_blank" rel="noopener" class="btn btn--sm discord-link">Join Discord</a>
+        <a href="recruitment.html">Recruitment</a>
       </nav>
+      <a href="https://discord.gg/MmGKBA5bE6" target="_blank" rel="noopener" class="btn btn--sm discord-link">Join Discord</a>
     </div>
   </header>
 
   <main class="showcase">
     <div class="hero__grid" aria-hidden="true"></div>
     <div class="wrap hero__inner">
-      <p class="eyebrow mono">ARMA REFORGER / WORKSHOP</p>
+      <p class="eyebrow mono">04 // ARMA REFORGER WORKSHOP</p>
       <h1>ADD-ON <span>SHOWCASE</span></h1>
 
       <article class="release">
@@ -66,11 +67,15 @@
         </div>
       </article>
 
-      <aside class="upcoming" aria-label="Upcoming add-on">
-        <p class="mono">UPCOMING</p>
-        <h2>BMP-3M</h2>
-        <p>Vehicle model by Akula</p>
-      </aside>
+      <article class="vehicle" id="bmp-2m">
+        <div>
+          <p class="mono release__status">UPCOMING ADD-ON</p>
+          <h2>BMP-2M</h2>
+          <p>Vehicle model by Akula for ARMA Reforger</p>
+          <a class="mono text-link" href="assets/BMP-2M-by-Akula-matched.png" target="_blank" rel="noopener">OPEN COVER ART &nearr;</a>
+        </div>
+        <a href="assets/BMP-2M-by-Akula-matched.png" target="_blank" rel="noopener" aria-label="Open full-size BMP-2M cover art"><img src="assets/BMP-2M-by-Akula-matched.png" width="1672" height="941" loading="lazy" alt="BMP-2M by Akula, illustrated in yellow with the Panther insignia"></a>
+      </article>
     </div>
   </main>
 
@@ -80,10 +85,16 @@
         <img class="brand__logo" src="assets/logo.webp" alt="" width="36" height="36" loading="lazy">
         <span class="brand__text">PANTHER <b>GROUP</b></span>
       </a>
+      <nav class="footer-links mono" aria-label="Footer">
+        <a href="https://discord.gg/MmGKBA5bE6" target="_blank" rel="noopener">DISCORD &nearr;</a>
+        <a href="https://reforger.armaplatform.com/workshop/B9D80574B6C14A27-FlaganimationsbyAkula" target="_blank" rel="noopener">WORKSHOP &nearr;</a>
+        <a href="#page-top">BACK TO TOP &uarr;</a>
+      </nav>
       <p class="mono">&copy; <span id="year">2026</span> Panther Group. Fan-made community, not affiliated with Bohemia Interactive. Unit lore is fiction for gameplay.</p>
     </div>
   </footer>
 
+  <script src="navigation.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
