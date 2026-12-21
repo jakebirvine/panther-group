@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="community.css">
   <link rel="stylesheet" href="navigation.css">
-  <link rel="stylesheet" href="command.css">
+  <link rel="stylesheet" href="command.css?v=room1">
 </head>
 <body id="page-top">
 
@@ -75,6 +75,7 @@
       </div>
     </section>
     <div id="station" hidden>
+    <div class="dispatch mono"><span id="shared"></span><progress id="timer" value="0" max="1" aria-label="Shared cooldown remaining"></progress><button id="review" hidden>Review log</button></div>
     <div class="board">
       <section class="terrain" aria-label="Arland satellite map">
         <canvas id="chart" tabindex="0" aria-label="Target map. Use arrows to aim, plus and minus to zoom."></canvas>
@@ -85,9 +86,9 @@
       <aside>
        <div class="row"><h2>Support</h2><span class="mono">01 / 03</span></div>
        <div id="choices">
-       <button data-kind="supply"><svg viewBox="0 0 32 32"><path d="M3 13a13 11 0 0 1 26 0H3l9 9m17-9-9 9M11 13q5-22 10 0M11 22h10v7H11z"/></svg><span>Supply drop<small>2 M16A2 · 1 M249 · 36 ammo packs</small></span><b></b></button>
-       <button data-kind="mortar"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 1v10m0 10v10M1 16h10m10 0h10"/><circle cx="16" cy="16" r="2"/></svg><span>Artillery<small>3 mortar rounds</small></span><b></b></button>
-       <button data-kind="air"><svg viewBox="0 0 32 32"><path d="M14 11 15 3l1-2 1 2 1 8 12 8v2l-12-3v7l4 3v2l-6-1-6 1v-2l4-3v-7L2 21v-2z"/></svg><span>Airstrike<small>5 rockets · simulated pass</small></span><b></b></button>
+       <button data-kind="supply"><svg viewBox="0 0 32 32"><path d="M3 13a13 11 0 0 1 26 0H3l9 9m17-9-9 9M11 13q5-22 10 0M11 22h10v7H11z"/></svg><span>Supply drop<small>1 min · Rifles, M249 and ammunition</small></span><b></b></button>
+       <button data-kind="mortar"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M16 1v10m0 10v10M1 16h10m10 0h10"/><circle cx="16" cy="16" r="2"/></svg><span>Artillery<small>3 min · 3 mortar rounds</small></span><b></b></button>
+       <button data-kind="air"><svg viewBox="0 0 32 32"><path d="M14 11 15 3l1-2 1 2 1 8 12 8v2l-12-3v7l4 3v2l-6-1-6 1v-2l4-3v-7L2 21v-2z"/></svg><span>Airstrike<small>5 min · 5 rockets</small></span><b></b></button>
        </div>
        <div class="row"><h2>Target</h2><button id="clear">CLEAR</button></div>
        <p id="aim" class="mono">Select a point on land</p>
@@ -101,7 +102,20 @@
        </section>
        <div class="row"><h2>Players</h2><span class="mono" id="count">00</span></div><div id="roster"></div>
       </aside>
+      <aside class="comms">
+       <div class="row"><h2>Command chat</h2><span id="occupied" class="mono"></span></div>
+       <div id="members"></div>
+       <div class="stream"><div id="messages" role="log" aria-label="Command messages"></div><button id="unread" hidden>New messages ↓</button></div>
+       <form id="compose"><input id="message" maxlength="280" required autocomplete="off" aria-label="Command message" placeholder="Message the team"><button aria-label="Send message" type="submit">Send</button></form>
+       <small id="feedback" role="status"></small>
+      </aside>
     </div>
+    <dialog id="audit" aria-labelledby="logtitle">
+      <div class="row"><h2 id="logtitle">Support review</h2><button id="closeLog">Close</button></div>
+      <p>US Army counts as friendly. Only directly attributed player deaths are counted. Review the evidence before taking action.</p>
+      <div class="filters"><input id="searchLog" type="search" placeholder="Caller, GUID or Discord ID" aria-label="Search loaded calls"><label><input type="checkbox" id="friendlyOnly"> Friendly kills only</label><button id="refreshLog">Refresh</button></div>
+      <div id="records"></div><button id="older" hidden>Load older calls</button>
+    </dialog>
     <div class="credit">Drag to pan · Scroll or use + / − to zoom · Select a player to centre the map.
     <a href="https://reforger.recoil.org/arland/">Arland imagery via Reforger Maps</a></div>
     </div>
@@ -126,6 +140,6 @@
     document.getElementById('year').textContent = new Date().getFullYear();
 
   </script>
-  <script src="command.js?v=auth4"></script>
+  <script src="command.js?v=room1"></script>
 </body>
 </html>

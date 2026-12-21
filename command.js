@@ -52,7 +52,7 @@ function paint(){
  }
  label(p===target?'TARGET':cargo?'RESUPPLY '+drop.h+' m':names[p.kind].toUpperCase(),a,b+34,color)
  }
- ctx.textAlign='left';
+ drawSplash();ctx.textAlign='left';
 }
 function label(s,a,b,c){const width=ctx.measureText(s).width+12;ctx.fillStyle='#111419ef';ctx.fillRect(a-width/2,b-13,width,19);ctx.fillStyle=c;ctx.fillText(s,a,b)}
 function focusAt(f,a=w/2,b=h/2){
@@ -96,7 +96,7 @@ function render(){
  }
  el('send').disabled=(kind==='supply'&&airborne)||busy||!target||!!wait[kind]||last?.status==='Pending';
  el('send').textContent=busy?'Sending…':'Confirm '+names[kind];
- el('result').textContent=last?names[last.kind]+' · '+coord(last.x,last.z)+' · '+last.status:live?'Confirmed orders affect the live game.':'';
+ el('result').textContent=last?[last.actor,names[last.kind],coord(last.x,last.z),last.status,outcome(last)].filter(Boolean).join(' · '):live?'Confirmed orders affect the live game.':'';
  el('count').textContent=String(units.length).padStart(2,'0');
  const list=el('roster');
  if(list.dataset.ids!==JSON.stringify(units.map(u=>[u.id,u.name]))+live){
@@ -108,7 +108,7 @@ function render(){
 }
 function update(data){
  if(live!==data.live){target=null;last=null}
- live=data.live;drop=live?data.drop:null;units=live?data.units:[];wait=live?data.wait:{};if(live)last=data.last;
+ live=data.live;drop=live?data.drop:null;units=live?data.units:[];wait=live?data.wait:{};last=live?data.last:null;roomUpdate(data);
  render()
 }
 const station=el('station'),gate=el('gate');
@@ -117,6 +117,7 @@ let token='',seq=0,expires=0,timer,epoch=0;
 const callback=new URLSearchParams(location.search);
 if(callback.has('code')||callback.has('error'))history.replaceState(null,'',location.pathname);
 const messages={
+ full:['Station full','All four seats are occupied. This page will retry automatically when a seat opens.'],
  login:['Command sign-in','Use your Discord account to get started. Allow access to your profile and server membership so we can check your Panther Group Command Station role.'],
  link:['Link your Bohemia ID','Spawn on the Panther server, then enter your player name here. A private hint in Reforger will show your code. Stay connected until you verify it.'],
  role:['Command Station role required','Join Panther Group on Discord and ask staff for the free Command Station role. This page checks again automatically.'],
@@ -133,7 +134,7 @@ function account(name){
 }
 function lock(reason,info={}){
  station.hidden=true;gate.hidden=false;
- if(live||units.length||last||target){update({live:false});el('coords').textContent='E —  N —'}
+ if(live||units.length||last||target||el('audit').open){update({live:false});el('coords').textContent='E —  N —'}
  account(info.name);
  const pending=reason==='link'&&info.server!=='ready';
  const key=pending?info.server:reason;
@@ -166,7 +167,7 @@ function apply({status,data}){
 }
 async function poll(){
  clearTimeout(timer);
- if(busy)return;
+ if(busy||document.hidden)return;
  const n=++seq;
  try{
   const reply=await api(token?'/state':'/auth/info');
@@ -211,7 +212,7 @@ for(const action of ['pair','verify']){
  }
 }
 el('send').onclick=async()=>{
- if(!target||busy||!live||station.hidden)return;
+ if(!target||busy||!live||station.hidden||wait[kind])return;
  const order={kind,...target};
  if(!confirm('Send '+names[kind]+' to the live Arland server at '+coord(order.x,order.z)+'?'))return;
  busy=true;const n=++seq;render();
@@ -252,4 +253,116 @@ async function startFeed(){
  }catch{if(callback.has('code')||callback.has('error'))el('notice').textContent='Sign-in was cancelled or expired. Please try again.'}
  await poll()
 }
+let previousFeed='',records=[],splash=null,seenStrike='',historySeq=0;
+const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+const clockText=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+function outcome(order){
+ if(order.kind==='supply'||!order.status?.startsWith('Spawned'))return '';
+ if(!order.kills)return 'Kill data unavailable';
+ const friendly=order.kills.filter(k=>k.friendly).length;
+ const unknown=order.kills.filter(k=>k.team==='UNKNOWN').length;
+ return order.kills.length+' confirmed player kills · '+friendly+' friendly'+(unknown?' · '+unknown+' unknown team':'');
+}
+function splashFrame(){
+ if(!splash||station.hidden)return;
+ if(performance.now()-splash.start>=2900)splash=null;
+ paint();if(splash)requestAnimationFrame(splashFrame);
+}
+function drawSplash(){
+ if(!splash)return;
+ const [a,b]=xy(splash.x,splash.z);
+ const elapsed=performance.now()-splash.start;
+ ctx.save();
+ for(let i=0;i<splash.n;i++){
+  const t=(elapsed-i*215)/1750;
+  if(t<0||t>1)continue;
+  const x=a+(i-(splash.n-1)/2)*12*scale;
+  ctx.globalAlpha=(1-t)*.95;ctx.strokeStyle='#ffb64d';ctx.fillStyle='#ff8a3544';
+  ctx.lineWidth=3*(1-t)+1;ctx.beginPath();ctx.arc(x,b,6+50*Math.sqrt(t),0,2*Math.PI);ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+}
+function roomUpdate(d){
+ const cd=d.cooldown||{seconds:0};
+ const left=cd.seconds;
+ wait=Object.fromEntries(choices.map(b=>[b.dataset.kind,left]));
+ el('shared').textContent=left?'ALL SUPPORT  /  '+names[cd.kind].toUpperCase()+'  /  '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'ALL SUPPORT READY';
+ el('timer').max=d.durations?.[cd.kind]||1;el('timer').value=left;
+ el('review').hidden=!d.manage;
+ if(!d.manage){el('audit').close();historySeq++;records=[];el('records').replaceChildren()}
+ const members=d.members||[],messages=d.messages||[];
+ const key=JSON.stringify([members,messages.at(-1)?.id]);
+ if(previousFeed!==key){
+  previousFeed=key;
+  el('occupied').textContent=members.length+' / 4';
+  el('members').replaceChildren(...members.map(name=>node('span',name)));
+  const feed=el('messages'),near=feed.scrollHeight-feed.scrollTop-feed.clientHeight<50;
+  const old=feed.lastElementChild?.dataset.msg;
+  const keep=new Set(messages.map(m=>m.id));
+  for(const child of [...feed.children])if(!keep.has(child.dataset.msg))child.remove();
+  const known=new Set([...feed.children].map(n=>n.dataset.msg));
+  for(const m of messages){
+   if(known.has(m.id))continue;
+   const row=node('div',''),author=node('b',m.name+' ');
+   row.dataset.msg=m.id;
+   author.style.color=['#ffd75f','#97d9fb','#b0df9e','#ffad91'][[...m.name].reduce((s,c)=>s+c.charCodeAt(0),0)%4];
+   row.append(node('time',clockText(m.at)),author,document.createTextNode(m.text));feed.append(row);
+  }
+  if(near||!old||messages.at(-1)?.name===d.name)el('unread').onclick();
+  else if(old!==messages.at(-1)?.id)el('unread').hidden=false;
+ }
+ if(!d.live){splash=null;el('message').value='';el('feedback').textContent='';el('searchLog').value=''}
+ if(d.live&&last&&last.kind!=='supply'&&last.id!==seenStrike&&last.status.startsWith('Spawned')){
+  seenStrike=last.id;
+  if(d.now-last.when<6000&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   splash={...last,start:performance.now(),n:Number(last.status.split('×')[1])||1};requestAnimationFrame(splashFrame)
+  }
+ }
+}
+el('unread').onclick=()=>{const feed=el('messages');feed.scrollTop=feed.scrollHeight;el('unread').hidden=true};
+el('messages').onscroll=()=>{const f=el('messages');if(f.scrollHeight-f.scrollTop-f.clientHeight<40)el('unread').hidden=true};
+el('compose').onsubmit=async e=>{
+ e.preventDefault();const input=el('message'),text=input.value.trim(),current=epoch;
+ if(!live||station.hidden||!text||input.disabled)return;
+ input.disabled=true;
+ try{
+  const response=await api('/chat',{text});
+  if(epoch!==current||station.hidden)return;
+  if([401,403].includes(response.status)){apply(response);return}
+  if(response.status===201){input.value='';el('feedback').textContent=''}
+  else el('feedback').textContent=response.status===429?'Wait a moment before sending again.':'Message not sent.';
+ }catch{el('feedback').textContent='Message not sent.'}
+ finally{input.disabled=false;if(!station.hidden)input.focus()}
+};
+function showLog(){
+ const q=el('searchLog').value.trim().toLowerCase();
+ const rows=records.filter(r=>(!el('friendlyOnly').checked||r.kills?.some(k=>k.friendly))&&[r.actor,r.guid,r.discord].some(v=>v.toLowerCase().includes(q)));
+ const list=el('records');list.replaceChildren();
+ if(!rows.length)list.textContent=records.length?'No matching calls on loaded pages.':'No support calls recorded yet.';
+ for(const r of rows){
+  const card=node('article','');
+  card.append(node('strong',r.actor+' · '+names[r.kind]),node('small',new Date(r.stamp).toLocaleString()+' · '+coord(r.x,r.z)+' · '+r.result),node('small','Discord '+r.discord+' · Bohemia '+r.guid));
+  const result=node('div',outcome({...r,status:r.result}));
+  if(r.kills?.some(k=>k.friendly))result.className='friendly';
+  card.append(result);
+  for(const k of r.kills||[])card.append(node('div',k.name+' · '+k.team+(k.friendly?' · FRIENDLY':'')));
+  list.append(card)
+ }
+}
+async function loadLog(older=false){
+ const n=++historySeq;
+ if(!older){records=[];el('records').textContent='Loading…';el('older').hidden=true}
+ try{
+  const r=await api('/history',older?{before:records.at(-1).stamp}:{});
+  if(n!==historySeq||station.hidden)return;
+  if(r.status!==200){el('audit').close();await poll();return}
+  records.push(...r.data.rows);el('older').hidden=!r.data.more;showLog()
+ }catch{if(n===historySeq)el('records').textContent='Review unavailable. Refresh to retry.'}
+}
+el('review').onclick=()=>{el('audit').showModal();loadLog()};
+el('closeLog').onclick=()=>el('audit').close();
+el('audit').onclose=()=>{historySeq++;records=[];el('records').replaceChildren()};
+el('refreshLog').onclick=()=>loadLog();el('older').onclick=()=>loadLog(true);
+el('friendlyOnly').onchange=showLog;el('searchLog').oninput=showLog;
+
 startFeed();
