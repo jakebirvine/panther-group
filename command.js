@@ -4,7 +4,7 @@ const names={supply:'Supply drop',mortar:'Artillery',air:'Airstrike'};
 const choices=[...document.querySelectorAll('[data-kind]')];
 const local=location.hostname==='127.0.0.1';
 let url=local?'http://127.0.0.1:8710':'';
-let units=[],live=false,kind='supply',target=null,last=null,wait={},busy=false;
+let units=[],live=false,kind='supply',target=null,last=null,drop=null,wait={},busy=false;
 let w,h,scale,cx=1950,cz=2100,zoom=1,grid=true,drag=null;
 const span=4000.32; // 5 tiles, 256 logical pixels each, 12.501 m per pixel at zoom zero, level 2
 const xy=(x,z)=>[w/2+(x-cx)*scale,h/2+(cz-z)*scale];
@@ -37,12 +37,19 @@ function paint(){
  ctx.fillStyle='#75deff';ctx.strokeStyle='#101820';ctx.lineWidth=2;ctx.fill();ctx.stroke();ctx.restore();
  label(u.name,a,b-22,'#a9e7ff');
  }
- for(const p of [last,target]){
+ const markers=[last,target];
+ if(drop && drop.id!==last?.id && (drop.active||drop.phase==='landed'))markers.unshift({...drop,kind:'supply'});
+ for(const p of markers){
  if(!p)continue;
  const [a,b]=xy(p.x,p.z),color=p===target?'#ffd75f':'#ffffff';
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(a,b,13,0,Math.PI*2);
  for(let i=0;i<4;i++){let r=i*Math.PI/2;ctx.moveTo(a+7*Math.cos(r),b+7*Math.sin(r));ctx.lineTo(a+20*Math.cos(r),b+20*Math.sin(r))}
- ctx.stroke();label(p===target?'TARGET':names[p.kind].toUpperCase(),a,b+34,color)
+ ctx.stroke();
+ const cargo=p.kind==='supply'&&drop?.id===p.id&&drop?.active;
+ if(cargo){
+  ctx.beginPath();ctx.arc(a,b,8,Math.PI,2*Math.PI);ctx.lineTo(a+3,b+5);ctx.lineTo(a-3,b+5);ctx.closePath();ctx.fillStyle='#f4c84c';ctx.fill();
+ }
+ label(p===target?'TARGET':cargo?'RESUPPLY '+drop.h+' m':names[p.kind].toUpperCase(),a,b+34,color)
  }
  ctx.textAlign='left';
 }
@@ -77,7 +84,16 @@ function render(){
  el('link').classList.toggle('live',live);
  choices.forEach(b=>{const k=b.dataset.kind;b.setAttribute('aria-pressed',k===kind);b.querySelector('b').textContent=wait[k]?wait[k]+'s':k===kind?'✓':''});
  el('aim').textContent=target?coord(target.x,target.z):'Select a point on land';
- el('send').disabled=busy||!target||!!wait[kind]||last?.status==='Pending';
+ const airborne=drop?.active;
+ el('cargo').hidden=!drop;
+ if(drop){
+  el('flight').textContent=({released:'FREE FALL',descending:'UNDER CANOPY',landed:'LANDED',failed:'FAILED',blocked:'BLOCKED'})[drop.phase];
+  el('dropinfo').textContent=airborne?drop.h+' m above ground · '+drop.eta+'s left':coord(drop.x,drop.z)+(drop.phase==='landed'?' · Delivered':' · Select open ground');
+  el('descent').hidden=!airborne;
+  el('descent').value=600-drop.h;
+  if(airborne)choices[0].querySelector('b').textContent=drop.eta+'s';
+ }
+ el('send').disabled=(kind==='supply'&&airborne)||busy||!target||!!wait[kind]||last?.status==='Pending';
  el('send').textContent=busy?'Sending…':(live?'Confirm ':'Practise ')+names[kind];
  el('result').textContent=last?names[last.kind]+' · '+coord(last.x,last.z)+' · '+last.status:live?'Public test. Confirmed orders affect the game.':'Server offline. Practice orders stay in this browser.';
  el('count').textContent=String(units.length).padStart(2,'0');
@@ -91,7 +107,7 @@ function render(){
 }
 function update(data){
  if(live!==data.live){target=null;last=null}
- live=data.live;units=live?data.units:[];wait=live?data.wait:{};if(live)last=data.last;
+ live=data.live;drop=live?data.drop:null;units=live?data.units:[];wait=live?data.wait:{};if(live)last=data.last;
  render()
 }
 let seq=0;
