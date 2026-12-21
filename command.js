@@ -155,7 +155,7 @@ async function api(path,body){
  const res=await fetch(url+path,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(path==='/auth/finish'?18000:4500),method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
  return {status:res.status,data:await res.json()};
 }
-function clearSession(){token='';sessionStorage.removeItem('pg-session');epoch++;seq++}
+function clearSession(){disconnect();token='';sessionStorage.removeItem('pg-session');epoch++;seq++}
 function apply({status,data}){
  if(status===401){clearSession();lock('login');return}
  if(status===403){lock(data.reason,data);return}
@@ -165,7 +165,46 @@ function apply({status,data}){
  }
  lock('offline')
 }
+let channel;
+const cloud='https://panther-command.jakebirvine.workers.dev';
+function disconnect(){
+ const old=channel;
+ channel=null;
+ if(old){old.onclose=null;old.close()}
+}
+function stream(){
+ if(channel)return;
+ const socket=channel=new WebSocket(cloud.replace('https:','wss:')+'/ws');
+ let request;
+ function ping(){
+  if(channel!==socket)return;
+  if(document.hidden||!token){disconnect();return}
+  if(busy){timer=setTimeout(ping,500);return}
+  request=seq;
+  socket.send(token);
+  clearTimeout(timer);
+  timer=setTimeout(()=>socket.close(),6500)
+ }
+ socket.onopen=ping;
+ socket.onmessage=event=>{
+  if(channel!==socket)return;
+  clearTimeout(timer);
+  if(request===seq&&!busy)apply(JSON.parse(event.data));
+  if(token)timer=setTimeout(ping,2000);
+  else {disconnect();timer=setTimeout(poll,100)}
+ };
+ socket.onclose=()=>{
+  if(channel!==socket)return;
+  channel=null;clearTimeout(timer);
+  if(!document.hidden){lock('offline');timer=setTimeout(poll,5000)}
+ };
+ timer=setTimeout(()=>socket.close(),8000)
+}
 async function poll(){
+ if(url===cloud&&token&&!document.hidden&&!busy){
+  if(channel)disconnect();
+  clearTimeout(timer);stream();return
+ }
  clearTimeout(timer);
  if(busy||document.hidden)return;
  const n=++seq;
@@ -175,6 +214,7 @@ async function poll(){
   if(token)apply(reply);
   else lock(reply.data.configured?'login':'setup');
  }catch{if(n===seq)lock('offline')}
+ if(url===cloud&&!token)return;
  if(n===seq||!token)timer=setTimeout(poll,live?750:token?2000:8000)
 }
 el('discord').onclick=async()=>{
@@ -215,7 +255,7 @@ el('send').onclick=async()=>{
  if(!target||busy||!live||station.hidden||wait[kind])return;
  const order={kind,...target};
  if(!confirm('Send '+names[kind]+' to the live Arland server at '+coord(order.x,order.z)+'?'))return;
- busy=true;const n=++seq;render();
+ disconnect();clearTimeout(timer);busy=true;const n=++seq;render();
  try{
   const reply=await api('/order',order);if(n!==seq)return;
   if(reply.status===202)target=null;
@@ -225,10 +265,10 @@ el('send').onclick=async()=>{
  finally{busy=false;if(live)render();timer=setTimeout(poll,500)}
 };
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){seq++;clearTimeout(timer);lock('checking')}
+ if(document.hidden){disconnect();seq++;clearTimeout(timer);lock('checking')}
  else poll()
 });
-window.addEventListener('pagehide',()=>{seq++;clearTimeout(timer);lock('checking')});
+window.addEventListener('pagehide',()=>{disconnect();seq++;clearTimeout(timer);lock('checking')});
 window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
 new ResizeObserver(()=>{if(!station.hidden)paint()}).observe(chart);
 map.onload=()=>{if(!station.hidden)paint()};map.src='assets/arland.jpg';
@@ -236,9 +276,7 @@ async function startFeed(){
  try{
   if(local){expires=Infinity}
   else{
-   const v=await (await fetch('/command-feed.json',{cache:'no-store'})).json();
-   if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(v.url)||!(Date.now()<v.until))throw Error();
-   url=v.url;expires=v.until
+   url=cloud;expires=Infinity
   }
   const saved=JSON.parse(sessionStorage.getItem('pg-session')||'null');
   if(saved?.url===url)token=saved.token;
