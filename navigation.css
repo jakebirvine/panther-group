@@ -26,3 +26,4 @@
   }
   #navigation a:is([aria-current], :hover, :focus-visible)::after { transform: scaleX(1); }
 }
+@media(min-width:981px) and (max-width:1120px){.nav .nav__links{gap:12px}.nav #navigation a{font-size:13px;letter-spacing:.04em}}
