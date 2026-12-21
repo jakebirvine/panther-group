@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field Command | Panther Group</title>
   <meta name="description" content="Explore Arland and coordinate Panther Group support in Arma Reforger.">
@@ -53,6 +54,27 @@
     <div class="cap"><div><p class="eyebrow mono">ARMA REFORGER &nbsp; // &nbsp; ARLAND</p>
     <h1>FIELD <span>COMMAND</span></h1></div>
     <div class="mono" id="link" role="status">CONNECTING</div></div>
+    <div class="account" hidden><span id="identity"></span><button id="logout" type="button">Sign out</button></div>
+    <section id="gate" aria-labelledby="access-title">
+      <div class="access-card">
+        <p class="eyebrow mono">PANTHER GROUP &nbsp; // &nbsp; COMMAND ACCESS</p>
+        <h2 id="access-title">Checking access</h2>
+        <p id="explain" role="status">Contacting the command server…</p>
+        <button id="discord" class="btn" hidden>Sign in with Discord</button>
+        <form hidden id="pair">
+          <label for="callsign">In-game name</label>
+          <div><input required maxlength="64" id="callsign" autocomplete="off" placeholder="Exact player name"><button class="btn">Send code</button></div>
+        </form>
+        <form hidden id="verify">
+          <label for="pin">Private code from Reforger</label>
+          <div><input required id="pin" autocomplete="one-time-code" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="8 digits"><button class="btn">Link account</button></div>
+        </form>
+        <p id="notice" role="alert"></p>
+        <ol><li>Sign in with Discord.</li><li>Join the server and verify your Bohemia identity once.</li><li>Disconnect from the game to use Field Command.</li></ol>
+        <small>Linking stores your Discord ID and Bohemia game ID on the Panther server. Never share your code.</small>
+      </div>
+    </section>
+    <div id="station" hidden>
     <div class="board">
       <section class="terrain" aria-label="Arland satellite map">
         <canvas id="chart" tabindex="0" aria-label="Target map. Use arrows to aim, plus and minus to zoom."></canvas>
@@ -82,6 +104,7 @@
     </div>
     <div class="credit">Drag to pan · Scroll or use + / − to zoom · Select a player to centre the map.
     <a href="https://reforger.recoil.org/arland/">Arland imagery via Reforger Maps</a></div>
+    </div>
   </main>
   <footer class="footer">
     <div class="wrap footer__inner">
@@ -103,6 +126,6 @@
     document.getElementById('year').textContent = new Date().getFullYear();
 
   </script>
-  <script src="command.js"></script>
+  <script src="command.js?v=auth1"></script>
 </body>
 </html>

@@ -12,6 +12,7 @@ const world=(a,b)=>[cx+(a-w/2)/scale,cz-(b-h/2)/scale];
 const coord=(x,z)=>'E '+Math.round(x).toString().padStart(4,'0')+'  N '+Math.round(z).toString().padStart(4,'0');
 const clamp=v=>Math.min(3950,Math.max(0,v));
 function paint(){
+ if(!chart.clientWidth||!chart.clientHeight)return;
  const d=window.devicePixelRatio||1;
  w=chart.clientWidth;h=chart.clientHeight;
  if(chart.width!==Math.round(w*d)||chart.height!==Math.round(h*d)){chart.width=Math.round(w*d);chart.height=Math.round(h*d)}
@@ -80,7 +81,7 @@ chart.onkeydown=e=>{
 choices.forEach((b,i)=>b.onclick=()=>{kind=b.dataset.kind;document.querySelector('.row span').textContent='0'+(i+1)+' / 03';render()});
 el('clear').onclick=()=>aim(-1,-1);
 function render(){
- el('link').textContent=live?'LIVE  //  '+(local?'LOCAL':'PUBLIC TEST'):'OFFLINE  //  PRACTICE';
+ el('link').textContent=live?'LIVE  //  VERIFIED':'LOCKED';
  el('link').classList.toggle('live',live);
  choices.forEach(b=>{const k=b.dataset.kind;b.setAttribute('aria-pressed',k===kind);b.querySelector('b').textContent=wait[k]?wait[k]+'s':k===kind?'✓':''});
  el('aim').textContent=target?coord(target.x,target.z):'Select a point on land';
@@ -94,8 +95,8 @@ function render(){
   if(airborne)choices[0].querySelector('b').textContent=drop.eta+'s';
  }
  el('send').disabled=(kind==='supply'&&airborne)||busy||!target||!!wait[kind]||last?.status==='Pending';
- el('send').textContent=busy?'Sending…':(live?'Confirm ':'Practise ')+names[kind];
- el('result').textContent=last?names[last.kind]+' · '+coord(last.x,last.z)+' · '+last.status:live?'Public test. Confirmed orders affect the game.':'Server offline. Practice orders stay in this browser.';
+ el('send').textContent=busy?'Sending…':'Confirm '+names[kind];
+ el('result').textContent=last?names[last.kind]+' · '+coord(last.x,last.z)+' · '+last.status:live?'Confirmed orders affect the live game.':'';
  el('count').textContent=String(units.length).padStart(2,'0');
  const list=el('roster');
  if(list.dataset.ids!==JSON.stringify(units.map(u=>[u.id,u.name]))+live){
@@ -110,31 +111,142 @@ function update(data){
  live=data.live;drop=live?data.drop:null;units=live?data.units:[];wait=live?data.wait:{};if(live)last=data.last;
  render()
 }
-let seq=0;
-async function poll(){
- if(url&&!busy){
- const n=++seq;
- try{const r=await fetch(url+'/state',{cache:'no-store',signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error();const data=await r.json();if(n===seq)update(data)}
- catch{if(n===seq)update({live:false})}
+const station=el('station'),gate=el('gate');
+const site='https://panthergroup.community';
+let token='',seq=0,expires=0,timer,epoch=0;
+const callback=new URLSearchParams(location.search);
+if(callback.has('code')||callback.has('error'))history.replaceState(null,'',location.pathname);
+const messages={
+ login:['Command sign-in','Use your Discord account to get started. Only your basic profile is requested.'],
+ link:['Link your Bohemia ID','Spawn on the Panther server, then enter your player name here. A private hint in Reforger will show your code. Stay connected until you verify it.'],
+ playing:['You’re in the game','Your account is linked. Disconnect from the server to unlock this station. This page checks automatically.'],
+ pending:['Checking game identities','A connected player has no verified Bohemia ID yet. Command stays locked while the roster is incomplete.'],
+ offline:['Server unavailable','Live command is locked. This page will retry automatically.'],
+ setup:['Discord setup pending','The administrator needs to finish connecting Discord. Command access is locked.'],
+ checking:['Checking access','Contacting the command server…']
+};
+function account(name){
+ document.querySelector('.account').hidden=!token;
+ el('identity').textContent=name?'Discord · '+name:'';
+}
+function lock(reason,info={}){
+ station.hidden=true;gate.hidden=false;
+ if(live||units.length||last||target){update({live:false});el('coords').textContent='E —  N —'}
+ account(info.name);
+ const pending=reason==='link'&&info.server!=='ready';
+ const key=pending?info.server:reason;
+ const [title,body]=messages[key]||messages.offline;
+ el('access-title').textContent=title;el('explain').textContent=body;
+ el('link').classList.remove('live');el('link').textContent=reason==='playing'?'IN GAME  //  LOCKED':'LOCKED';
+ el('discord').hidden=!['login','setup'].includes(reason);
+ el('discord').disabled=reason!=='login';
+ el('pair').hidden=reason!=='link'||pending;
+ if(reason!=='link'&&reason!=='checking'){el('verify').hidden=true;el('pin').value='';el('callsign').value=''}
+ if(reason==='playing')el('notice').textContent='';
+}
+async function api(path,body){
+ if(!url||Date.now()>=expires)throw Error('offline');
+ const headers=token?{Authorization:'Bearer '+token}:{};
+ if(body)headers['Content-Type']='application/json';
+ const res=await fetch(url+path,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(path==='/auth/finish'?18000:4500),method:body?'POST':'GET',body:body?JSON.stringify(body):undefined});
+ return {status:res.status,data:await res.json()};
+}
+function clearSession(){token='';sessionStorage.removeItem('pg-session');epoch++;seq++}
+function apply({status,data}){
+ if(status===401){clearSession();lock('login');return}
+ if(status===403){lock(data.reason,data);return}
+ if((status===200||status===202||status===409)&&data.live){
+  account(data.name||el('identity').textContent.replace(/^Discord · /,''));
+  gate.hidden=true;station.hidden=false;update(data);return
  }
- setTimeout(poll,live?750:5000)
+ lock('offline')
+}
+async function poll(){
+ clearTimeout(timer);
+ if(busy)return;
+ const n=++seq;
+ try{
+  const reply=await api(token?'/state':'/auth/info');
+  if(n!==seq)return;
+  if(token)apply(reply);
+  else lock(reply.data.configured?'login':'setup');
+ }catch{if(n===seq)lock('offline')}
+ if(n===seq||!token)timer=setTimeout(poll,live?750:token?2000:8000)
+}
+el('discord').onclick=async()=>{
+ if(location.origin!==site){location.assign(site+'/command');return}
+ try{
+  el('discord').disabled=true;
+  const {data,status}=await api('/auth/start',{});
+  if(status!==200||new URL(data.authorize).origin!=='https://discord.com')throw Error();
+  sessionStorage.setItem('pg-flow',JSON.stringify({state:data.state,proof:data.proof,url}));
+  location.assign(data.authorize)
+ }catch{el('notice').textContent='Sign-in could not start. Try again shortly.';el('discord').disabled=false}
+};
+el('logout').onclick=async()=>{
+ const req=api('/auth/logout',{}).catch(()=>{});
+ clearSession();busy=false;lock('login');el('notice').textContent='';await req;poll()
+};
+for(const action of ['pair','verify']){
+ el(action).onsubmit=async event=>{
+  event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;
+  const current=epoch;
+  try{
+   const first=action==='pair';
+   const reply=await api(first?'/auth/request':'/auth/verify',first?{name:el('callsign').value.trim()}:{pin:el('pin').value});
+   if(epoch!==current)return;
+   if(reply.status===401||reply.status===403){apply(reply);return}
+   if(reply.status===429){el('notice').textContent='Too many requests. Wait five minutes and retry.';return}
+   if(first&&reply.status===202){
+    el('verify').hidden=false;
+    el('notice').textContent='Check Reforger for the private hint. The code lasts five minutes. If it’s missing, check the name and retry in 30 seconds.';
+    el('pin').focus()
+   }else if(reply.data.linked){el('notice').textContent='';await poll()}
+   else el('notice').textContent='Unable to link. Check the code and stay in game. Accounts can only be linked once.'
+  }catch{el('notice').textContent='Unable to reach the server.'}
+  finally{button.disabled=false}
+ }
 }
 el('send').onclick=async()=>{
- if(!target||busy)return;
+ if(!target||busy||!live||station.hidden)return;
  const order={kind,...target};
- if(!live){last={...order,status:'Practice only'};target=null;render();return}
  if(!confirm('Send '+names[kind]+' to the live Arland server at '+coord(order.x,order.z)+'?'))return;
- busy=true;seq++;render();
- try{const r=await fetch(url+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order),signal:AbortSignal.timeout(5000)});
- if(!r.ok)throw Error();target=null;update(await r.json())}
- catch{alert('Order not confirmed. Check the last order and cooldown before trying again.')}
- finally{busy=false;render()}
+ busy=true;const n=++seq;render();
+ try{
+  const reply=await api('/order',order);if(n!==seq)return;
+  if(reply.status===202)target=null;
+  apply(reply);
+  if(reply.status===409&&live)el('result').textContent='Order not accepted. Check cooldowns and active deliveries.'
+ }catch{if(n===seq)lock('offline')}
+ finally{busy=false;if(live)render();timer=setTimeout(poll,500)}
 };
-new ResizeObserver(paint).observe(chart);map.onload=paint;map.src='assets/arland.jpg';render();
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){seq++;clearTimeout(timer);lock('checking')}
+ else poll()
+});
+window.addEventListener('pagehide',()=>{seq++;clearTimeout(timer);lock('checking')});
+window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
+new ResizeObserver(()=>{if(!station.hidden)paint()}).observe(chart);
+map.onload=()=>{if(!station.hidden)paint()};map.src='assets/arland.jpg';
 async function startFeed(){
- if(!local)try{const v=await (await fetch('/command-feed.json',{cache:'no-store'})).json();
- if(/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(v.url)&&Date.now()<v.until)url=v.url}catch{}
- poll()
+ try{
+  if(local){expires=Infinity}
+  else{
+   const v=await (await fetch('/command-feed.json',{cache:'no-store'})).json();
+   if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(v.url)||!(Date.now()<v.until))throw Error();
+   url=v.url;expires=v.until
+  }
+  const saved=JSON.parse(sessionStorage.getItem('pg-session')||'null');
+  if(saved?.url===url)token=saved.token;
+  if(callback.has('code')||callback.has('error')){
+   const flow=JSON.parse(sessionStorage.getItem('pg-flow')||'null');
+   sessionStorage.removeItem('pg-flow');
+   if(!flow||flow.url!==url||!callback.get('code')||callback.get('state')!==flow.state)throw Error();
+   const {data}=await api('/auth/finish',{code:callback.get('code'),state:flow.state,proof:flow.proof});
+   if(!data.token)throw Error();
+   token=data.token;sessionStorage.setItem('pg-session',JSON.stringify({token,url}))
+  }
+ }catch{if(callback.has('code')||callback.has('error'))el('notice').textContent='Sign-in was cancelled or expired. Please try again.'}
+ await poll()
 }
 startFeed();
-
