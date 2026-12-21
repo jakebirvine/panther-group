@@ -143,7 +143,8 @@ function lock(reason,info={}){
  el('discord').hidden=!['login','setup'].includes(reason);
  el('discord').disabled=reason!=='login';
  el('pair').hidden=reason!=='link'||pending;
- if(reason!=='link'&&reason!=='checking'){el('verify').hidden=true;el('pin').value='';el('callsign').value=''}
+ if(!['link','checking','roleOffline','offline','pending'].includes(reason)){el('verify').hidden=true;el('pin').value='';el('callsign').value=''}
+ if(reason==='roleOffline'&&info.retry>0)el('explain').textContent='Discord has temporarily limited role checks. Retrying in '+info.retry+' seconds. Keep this tab open.';
  if(['playing','role','roleOffline'].includes(reason))el('notice').textContent='';
 }
 async function api(path,body){
