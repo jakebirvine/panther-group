@@ -117,8 +117,10 @@ let token='',seq=0,expires=0,timer,epoch=0;
 const callback=new URLSearchParams(location.search);
 if(callback.has('code')||callback.has('error'))history.replaceState(null,'',location.pathname);
 const messages={
- login:['Command sign-in','Use your Discord account to get started. Only your basic profile is requested.'],
+ login:['Command sign-in','Use your Discord account to get started. Allow access to your profile and server membership so we can check your Panther Group Command Station role.'],
  link:['Link your Bohemia ID','Spawn on the Panther server, then enter your player name here. A private hint in Reforger will show your code. Stay connected until you verify it.'],
+ role:['Command Station role required','Join Panther Group on Discord and ask staff for the free Command Station role. This page checks again automatically.'],
+ roleOffline:['Discord check unavailable','Access stays locked until Discord confirms your Command Station role. Retrying automatically.'],
  playing:['You’re in the game','Your account is linked. Disconnect from the server to unlock this station. This page checks automatically.'],
  pending:['Checking game identities','A connected player has no verified Bohemia ID yet. Command stays locked while the roster is incomplete.'],
  offline:['Server unavailable','Live command is locked. This page will retry automatically.'],
@@ -142,7 +144,7 @@ function lock(reason,info={}){
  el('discord').disabled=reason!=='login';
  el('pair').hidden=reason!=='link'||pending;
  if(reason!=='link'&&reason!=='checking'){el('verify').hidden=true;el('pin').value='';el('callsign').value=''}
- if(reason==='playing')el('notice').textContent='';
+ if(['playing','role','roleOffline'].includes(reason))el('notice').textContent='';
 }
 async function api(path,body){
  if(!url||Date.now()>=expires)throw Error('offline');
