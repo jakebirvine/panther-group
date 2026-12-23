@@ -54,12 +54,31 @@
     <div class="wrap">
       <p class="eyebrow mono"><a href="detachments.html">&larr; DETACHMENTS</a> // UNIT-01</p>
       <p class="section__intro">Campaign dossier &middot; Fictional unit history for our ARMA operations.</p>
-      <article class="unit">
-          <div class="unit__patch">
-            <img src="assets/patch-assault-recon.webp" alt="Assault Recon Group Panther patch" width="400" height="402">
-          </div>
+      <article class="unit dossier opfor">
+          <aside class="summary" aria-label="Unit summary">
+            <div class="insignia">
+              <div class="identity mono"><span>OPFOR</span> UNIT-01</div>
+              <img src="assets/patch-assault-recon.webp" alt="Assault Recon Group Panther patch" width="400" height="402">
+              <span class="status mono">Active</span>
+            </div>
+            <div class="brief">
+              <div class="stat"><span>Established</span><strong>2015</strong></div>
+              <div class="stat"><span>Origin</span><strong>Russia</strong></div>
+              <div class="stat"><span>Deployment</span><strong>Dobropillia, Ukraine</strong></div>
+              <div class="strength">
+              <div class="stat"><span>Est. personnel</span><strong>300–400</strong></div>
+              <div class="scale" aria-hidden="true" style="--low:60%; --high:80%"></div>
+              <div class="ticks mono" aria-hidden="true"><span>0</span><span>250</span><span>500</span></div>
+            </div>
+              <a class="record-link mono" href="#commander">Officer record <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#deployments">Deployment timeline <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#gallery">Field photography <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#map">Deployment map <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="assets/patch-assault-recon.webp">View full patch <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
           <div class="unit__body">
-            <p class="unit__tag mono">OPFOR</p>
+            <p class="unit__tag mono">OPFOR // 2026</p>
             <h1 class="unit__name">Assault Recon Group &laquo;Panther&raquo;</h1>
             <h2 class="chapter mono">01 // Unit identification</h2>
             <ul class="unit__meta">
@@ -69,8 +88,6 @@
               <li>Commander &middot; Maxim “Akula” Fedorov</li>
               <li>Current ties &middot; Russian Ministry of Defence (MoD)</li>
               <li>Former affiliation &middot; Wagner Group</li>
-              <li>Estimated strength &middot; 300–400 personnel</li>
-              <li>Active on the Dobropillia front, Ukraine &middot; 2026</li>
             </ul>
             <div class="unit__desc">
               <h2 class="chapter mono">02 // Background</h2>
@@ -84,10 +101,88 @@
               <h2 class="chapter mono">04 // Latest deployment</h2>
               <p>In 2025, Fedorov confirmed on the unit’s Telegram channel that Panther was operating south of Pokrovsk. Its detachments reported using sabotage and FPV drones to disrupt Ukrainian supply lines.</p>
               <p>By 2026, Panther had moved to the Dobropillia front. The group’s estimated strength now stands at 300–400 personnel, a substantial increase from the small contingent that first served in Syria.</p>
-              <h2 class="chapter mono">05 // Commanding officer</h2>
-              <p>Maxim “Akula” Fedorov &middot; <bdi lang="ru">Максим «Акула» Фёдоров</bdi></p>
+              <h2 class="chapter mono" id="commander" tabindex="-1">05 // Commanding officer</h2>
+              <section class="officer" aria-labelledby="officer-name">
+                <figure>
+                  <img src="assets/commander-fedorov.jpg" alt="Fictional portrait of Maxim “Akula” Fedorov" width="560" height="700" loading="lazy">
+                </figure>
+                <div class="officer__file">
+                  <div class="officer__id mono">PG-01 / CO <span>Active</span></div>
+                  <h3 id="officer-name">Maxim “Akula” Fedorov</h3>
+                  <bdi lang="ru">Максим «Акула» Фёдоров</bdi>
+                  <dl>
+                    <dt>Age in 2026</dt><dd>36</dd>
+                    <dt>Birthplace</dt><dd>Leningrad (now Saint Petersburg)</dd>
+                    <dt>Service</dt><dd>VDV veteran · Panther since 2015</dd>
+                  </dl>
+                </div>
+              </section>
               <p>Fedorov, 36 in 2026, was born in Leningrad, now Saint Petersburg. He served in the VDV before founding Panther with Arka. Fedorov’s decision to sit out the Wagner rebellion reflected personal loyalties formed during his years as a contractor in Syria.</p>
               <p>Fedorov is a neo-Nazi extremist and a suspected war criminal. As of 2026, Russian authorities are not pursuing a case against him. He remains in command at Dobropillia.</p>
+              <h2 class="chapter mono" id="deployments" tabindex="-1">06 // Deployment timeline</h2>
+              <ol class="timeline" aria-labelledby="deployments">
+                <li data-place="Syria">
+                  <span class="timeline__date mono">2015</span>
+                  <div><h3>Syria</h3>
+                    <p>Fedorov and Arka form Panther and take on Russian MoD contracts.</p>
+                  </div>
+                </li>
+                <li data-place="Donbas">
+                  <span class="timeline__date mono">Pre-2022</span>
+                  <div><h3>Donbas</h3>
+                    <p>The original contingent moves from Syria to eastern Ukraine.</p>
+                  </div>
+                </li>
+                <li data-place="Ukraine">
+                  <span class="timeline__date mono">2022</span>
+                  <div><h3>Ukraine</h3>
+                    <p>Panther expands under Wagner while retaining its own command.</p>
+                  </div>
+                </li>
+                <li data-place="Chasiv Yar">
+                  <span class="timeline__date mono">2023</span>
+                  <div><h3>Bakhmut and Chasiv Yar</h3>
+                    <p>Footage places the group near Chasiv Yar after the battle of Bakhmut.</p>
+                  </div>
+                </li>
+                <li data-place="Pokrovsk">
+                  <span class="timeline__date mono">2025</span>
+                  <div><h3>South of Pokrovsk</h3>
+                    <p>Fedorov confirms the deployment on the unit’s Telegram channel.</p>
+                  </div>
+                </li>
+                <li aria-current="step" data-place="Dobropillia">
+                  <span class="timeline__date mono">2026</span>
+                  <div><h3>Dobropillia, Ukraine <span class="timeline__now mono">Current</span></h3>
+                    <p>Panther arrives on the front with an estimated 300–400 personnel.</p>
+                  </div>
+                </li>
+              </ol>
+              <h2 class="chapter mono" id="gallery" tabindex="-1">07 // Field photography</h2>
+              <div class="field-gallery" role="group" aria-labelledby="gallery">
+                <div class="field-gallery__empty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="1"/>
+                    <circle cx="8" cy="9" r="1.8"/>
+                    <path d="m2 18 5-5 3 3 6-7 6 7"/>
+                  </svg>
+                  No photographs on file
+                </div>
+              </div>
+              <h2 class="chapter mono" id="map" tabindex="-1">08 // Deployment map</h2>
+              <div class="deployment-map sector">
+                <div class="map-view">
+                  <img src="assets/sector-dobropillia.svg" width="680" height="340" alt="Dobropillia campaign with BLUFOR to the northwest and OPFOR to the southeast">
+                  <span class="map-point" style="left:71.2%;top:51.4%" aria-hidden="true"></span>
+                  <span class="map-north mono" aria-hidden="true">↑ N</span>
+                </div>
+                <div class="map-key"><span>▨ Contested</span><span>┄ Contact line</span><span>➜ Movement</span></div>
+                <div class="map-bar">
+                  <strong aria-live="polite">Dobropillia, Ukraine</strong>
+                  <select aria-label="Show deployment on map" hidden></select>
+                </div>
+              </div>
+              <small class="map-note">Fictional campaign sectors and movements · Schematic, not to scale. Sector context from <a href="https://t.me/s/militarysummary/26186">Military Summary, 4 Jan 2026</a>. Regional maps from <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
             </div>
           </div>
         </article>
@@ -111,6 +206,7 @@
     </div>
   </footer>
 
+  <script src="deployment-map.js"></script>
   <script src="navigation.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

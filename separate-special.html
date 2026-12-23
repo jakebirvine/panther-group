@@ -53,13 +53,33 @@
   <main class="section">
     <div class="wrap">
       <p class="eyebrow mono"><a href="detachments.html">&larr; DETACHMENTS</a> // UNIT-02</p>
-      <p class="section__intro">Campaign dossier &middot; A fictional unit and commander created for our ARMA campaigns.</p>
-      <article class="unit">
-          <div class="unit__patch">
-            <img src="assets/patch-separate-special.webp" alt="Separate Special Unit Panther patch" width="300" height="560">
-          </div>
+      <p class="section__intro">Campaign dossier &middot; Fictional unit and commander for our ARMA campaigns.</p>
+      <article class="unit dossier blufor">
+          <aside class="summary" aria-label="Unit summary">
+            <div class="insignia">
+              <div class="identity mono"><span>BLUFOR</span> UNIT-02</div>
+              <img src="assets/patch-separate-special.webp" alt="Separate Special Unit Panther patch" width="300" height="560">
+              <span class="status mono">Active</span>
+            </div>
+            <div class="brief">
+              <div class="stat"><span>Established</span><strong>2022</strong></div>
+              <div class="stat"><span>Origin</span><strong>Ukraine</strong></div>
+              <div class="stat"><span>Deployment</span><strong>Dobropillia, Ukraine</strong></div>
+              <div class="strength">
+              <div class="stat"><span>Est. personnel</span><strong>225–300</strong></div>
+              <div class="scale" aria-hidden="true" style="--low:45%; --high:60%"></div>
+              <div class="ticks mono" aria-hidden="true"><span>0</span><span>250</span><span>500</span></div>
+            </div>
+              <div class="stat"><span>Full strength</span><strong>300–400 (75% active)</strong></div>
+              <a class="record-link mono" href="#commander">Officer record <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#deployments">Deployment timeline <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#gallery">Field photography <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#map">Deployment map <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="assets/patch-separate-special.webp">View full patch <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
           <div class="unit__body">
-            <p class="unit__tag mono">BLUFOR</p>
+            <p class="unit__tag mono">BLUFOR // 2026</p>
             <h1 class="unit__name">Separate Special Unit &ldquo;Panther&rdquo;</h1>
             <h2 class="chapter mono">01 // Unit identification</h2>
             <ul class="unit__meta">
@@ -68,9 +88,6 @@
               <li>Ideology &middot; Ukrainian nationalism</li>
               <li>Commander &middot; Dmytro Shevchenko</li>
               <li>Parent formation &middot; 12th Special Forces Brigade “Azov”, National Guard of Ukraine</li>
-              <li>Full strength &middot; 300–400 personnel</li>
-              <li>Estimated current strength &middot; 225–300 personnel (75%)</li>
-              <li>Active on the Dobropillia front, Ukraine &middot; 2026</li>
             </ul>
             <div class="unit__desc">
               <h2 class="chapter mono">02 // Background</h2>
@@ -84,11 +101,95 @@
               <h2 class="chapter mono">04 // Latest deployment</h2>
               <p>After fighting on the Pokrovsk front, Panther moved to the Dobropillia sector in 2026. It remains under the direct command of the 12th Special Forces Brigade “Azov”.</p>
               <p>Losses across successive deployments have left Panther at roughly three-quarters of its established strength. Several of the unit’s most experienced sergeants now lead platoons. Shevchenko has kept the requirement for prior service in place, leaving vacancies until experienced Ukrainian soldiers can transfer in.</p>
-              <h2 class="chapter mono">05 // Commanding officer</h2>
-              <p>Dmytro Shevchenko &middot; <bdi lang="uk">Дмитро Шевченко</bdi></p>
+              <h2 class="chapter mono" id="commander" tabindex="-1">05 // Commanding officer</h2>
+              <section class="officer" aria-labelledby="officer-name">
+                <figure>
+                  <img src="assets/commander-shevchenko.jpg" alt="Fictional portrait of Dmytro Shevchenko" width="560" height="700" loading="lazy">
+                </figure>
+                <div class="officer__file">
+                  <div class="officer__id mono">PG-02 / CO <span>Active</span></div>
+                  <h3 id="officer-name">Dmytro Shevchenko</h3>
+                  <bdi lang="uk">Дмитро Шевченко</bdi>
+                  <dl>
+                    <dt>Age in 2026</dt><dd>35</dd>
+                    <dt>Birthplace</dt><dd>Zaporizhzhia, Ukraine</dd>
+                    <dt>Service</dt><dd>Azov since 2014 · Panther since 2022</dd>
+                  </dl>
+                </div>
+              </section>
               <p>Born in Zaporizhzhia, Shevchenko is 35 in 2026. He joined Azov in 2014 when fighting broke out in the Donbas. He is a Ukrainian nationalist and a follower of Stepan Bandera.</p>
               <p>His men describe him as pragmatic, cunning and fiercely loyal to those under his command. After the losses in Kursk, he took charge of tracing missing personnel and contacted their families himself. Fellow officers also describe a ruthless streak in his dealings with prisoners.</p>
               <p>Shevchenko allegedly ordered the waterboarding of prisoners to obtain information. The allegation remains unconfirmed.</p>
+              <h2 class="chapter mono" id="deployments" tabindex="-1">06 // Deployment timeline</h2>
+              <ol class="timeline" aria-labelledby="deployments">
+                <li data-place="Donbas">
+                  <span class="timeline__date mono">2018</span>
+                  <div><h3>Donbas</h3>
+                    <p>Shevchenko’s patrols first use the name Panther.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="timeline__date mono">2022</span>
+                  <div><h3>After Mariupol</h3>
+                    <p>Veterans of the siege join personnel stationed elsewhere to form the unit.</p>
+                  </div>
+                </li>
+                <li data-place="Bakhmut">
+                  <span class="timeline__date mono">Dec 2022</span>
+                  <div><h3>Bakhmut</h3>
+                    <p>Panther reinforces the defence of the city centre.</p>
+                  </div>
+                </li>
+                <li data-place="Chasiv Yar">
+                  <span class="timeline__date mono">May 2023</span>
+                  <div><h3>Chasiv Yar</h3>
+                    <p>The unit holds the western approaches before refitting for Zaporizhzhia.</p>
+                  </div>
+                </li>
+                <li data-place="Vovchansk">
+                  <span class="timeline__date mono">2023–25</span>
+                  <div><h3>Vovchansk and Kursk</h3>
+                    <p>One company loses three officers during the withdrawal in Kursk.</p>
+                  </div>
+                </li>
+                <li data-place="Pokrovsk">
+                  <span class="timeline__date mono">Pre-2026</span>
+                  <div><h3>Pokrovsk</h3>
+                    <p>Panther serves on the Pokrovsk front before redeploying to Dobropillia.</p>
+                  </div>
+                </li>
+                <li aria-current="step" data-place="Dobropillia">
+                  <span class="timeline__date mono">2026</span>
+                  <div><h3>Dobropillia, Ukraine <span class="timeline__now mono">Current</span></h3>
+                    <p>The unit remains under Azov command at 75% of full strength.</p>
+                  </div>
+                </li>
+              </ol>
+              <h2 class="chapter mono" id="gallery" tabindex="-1">07 // Field photography</h2>
+              <div class="field-gallery" role="group" aria-labelledby="gallery">
+                <div class="field-gallery__empty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="1"/>
+                    <circle cx="8" cy="9" r="1.8"/>
+                    <path d="m2 18 5-5 3 3 6-7 6 7"/>
+                  </svg>
+                  No photographs on file
+                </div>
+              </div>
+              <h2 class="chapter mono" id="map" tabindex="-1">08 // Deployment map</h2>
+              <div class="deployment-map sector">
+                <div class="map-view">
+                  <img src="assets/sector-dobropillia.svg" width="680" height="340" alt="Dobropillia campaign with BLUFOR to the northwest and OPFOR to the southeast">
+                  <span class="map-point" style="left:71.2%;top:51.4%" aria-hidden="true"></span>
+                  <span class="map-north mono" aria-hidden="true">↑ N</span>
+                </div>
+                <div class="map-key"><span>▨ Contested</span><span>┄ Contact line</span><span>➜ Movement</span></div>
+                <div class="map-bar">
+                  <strong aria-live="polite">Dobropillia, Ukraine</strong>
+                  <select aria-label="Show deployment on map" hidden></select>
+                </div>
+              </div>
+              <small class="map-note">Fictional campaign sectors and movements · Schematic, not to scale. Sector context from <a href="https://t.me/s/militarysummary/26186">Military Summary, 4 Jan 2026</a>. Regional maps from <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
             </div>
           </div>
         </article>
@@ -112,6 +213,7 @@
     </div>
   </footer>
 
+  <script src="deployment-map.js"></script>
   <script src="navigation.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

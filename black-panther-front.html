@@ -54,13 +54,31 @@
     <div class="wrap">
       <p class="eyebrow mono"><a href="detachments.html">&larr; DETACHMENTS</a> // UNIT-03</p>
       <p class="section__intro">Campaign dossier &middot; Fictional unit history for our ARMA operations.</p>
-      <article class="unit">
-          <a class="unit__patch unit__flag" href="assets/black-panther-front.png">
-            <img src="assets/black-panther-front.png" alt="Black Panther Front flag with a white panther, olive branch and Arabic lettering on black" width="1800" height="1200">
-            <span class="mono">VIEW FULL FLAG &nearr;</span>
-          </a>
+      <article class="unit dossier greenfor">
+          <aside class="summary" aria-label="Unit summary">
+            <div class="insignia">
+              <div class="identity mono"><span>GREENFOR</span> UNIT-03</div>
+              <img src="assets/black-panther-front.png" alt="Black Panther Front flag with a white panther, olive branch and Arabic lettering on black" width="1800" height="1200">
+              <span class="status mono">Active</span>
+            </div>
+            <div class="brief">
+              <div class="stat"><span>Established</span><strong>2013</strong></div>
+              <div class="stat"><span>Origin</span><strong>Syria</strong></div>
+              <div class="stat"><span>Deployment</span><strong>Sa’dah, Yemen</strong></div>
+              <div class="strength">
+              <div class="stat"><span>Est. personnel</span><strong>300–500</strong></div>
+              <div class="scale" aria-hidden="true" style="--low:60%; --high:100%"></div>
+              <div class="ticks mono" aria-hidden="true"><span>0</span><span>250</span><span>500</span></div>
+            </div>
+              <a class="record-link mono" href="#commander">Officer record <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#deployments">Deployment timeline <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#gallery">Field photography <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="#map">Deployment map <span aria-hidden="true">↓</span></a>
+              <a class="record-link mono" href="assets/black-panther-front.png">View full flag <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
           <div class="unit__body">
-            <p class="unit__tag mono">GREENFOR</p>
+            <p class="unit__tag mono">GREENFOR // 2026</p>
             <h1 class="unit__name">Black Panther Front</h1>
             <h2 class="chapter mono">01 // Unit identification</h2>
             <ul class="unit__meta">
@@ -70,8 +88,6 @@
               <li>Commander &middot; Abu Baqir al-Najafi</li>
               <li>Arms and funding &middot; IRGC Quds Force</li>
               <li>Local ally &middot; Ansar Allah</li>
-              <li>Estimated strength &middot; 300–500 personnel</li>
-              <li>Active in Sa’dah Governorate, Yemen</li>
             </ul>
             <div class="unit__desc">
               <h2 class="chapter mono">02 // Background</h2>
@@ -87,10 +103,88 @@
               <p>With the Front scattered and its payroll still in Iranian hands, al-Najafi accepted a Quds Force proposal to send his remaining fighters to serve alongside Ansar Allah in northern Yemen. Two founding commanders refused to leave Homs, taking most of their men with them.</p>
               <p>In 2026, the Syrian contingent joined the fighting against Saudi-backed Yemeni forces in Sa’dah Governorate, near the Saudi border. Footage of a funeral for three Syrian fighters confirmed the Front’s presence there. Among the mourners was Abu Baqir al-Najafi, seen in public for the first time since the fall of Damascus.</p>
               <p>The Front remains in Sa’dah under its own colours. Its six-month deployment has expired. With no replacements coming from Syria, al-Najafi has extended the tour indefinitely. The two commanders in Homs have issued a statement in the Front’s name disputing his authority to do so.</p>
-              <h2 class="chapter mono">05 // Commanding officer</h2>
-              <p>Abu Baqir al-Najafi &middot; <bdi lang="ar" dir="rtl">أبو باقر النجفي</bdi></p>
+              <h2 class="chapter mono" id="commander" tabindex="-1">05 // Commanding officer</h2>
+              <section class="officer" aria-labelledby="officer-name">
+                <figure>
+                  <img src="assets/commander-al-najafi.jpg" alt="Fictional portrait of Abu Baqir al-Najafi" width="560" height="700" loading="lazy">
+                </figure>
+                <div class="officer__file">
+                  <div class="officer__id mono">PG-03 / CO <span>Active</span></div>
+                  <h3 id="officer-name">Abu Baqir al-Najafi</h3>
+                  <bdi lang="ar" dir="rtl">أبو باقر النجفي</bdi>
+                  <dl>
+                    <dt>Age in 2026</dt><dd>50</dd>
+                    <dt>Birthplace</dt><dd>Homs, Syria</dd>
+                    <dt>Service</dt><dd>Black Panther Front since 2013</dd>
+                  </dl>
+                </div>
+              </section>
               <p>Born Hassan Mahmoud al-Husseini in Homs in 1976, al-Najafi is a former Twelver Shia cleric. He has commanded the Front since 2013 and was last seen alive in Sa’dah, Yemen, in 2026.</p>
               <p>Al-Najafi requires each new member to swear a personal oath to him. His decision to extend the deployment has divided the surviving officers over whether that oath still binds the men who stayed in Syria.</p>
+              <h2 class="chapter mono" id="deployments" tabindex="-1">06 // Deployment timeline</h2>
+              <ol class="timeline" aria-labelledby="deployments">
+                <li data-place="Homs">
+                  <span class="timeline__date mono">2013</span>
+                  <div><h3>Homs, Syria</h3>
+                    <p>Al-Najafi forms the Front around members of his former congregation.</p>
+                  </div>
+                </li>
+                <li data-place="Aleppo">
+                  <span class="timeline__date mono">By 2016</span>
+                  <div><h3>Homs and Aleppo</h3>
+                    <p>The Front fights alongside Syrian government forces.</p>
+                  </div>
+                </li>
+                <li data-place="Homs">
+                  <span class="timeline__date mono">Dec 2024</span>
+                  <div><h3>Homs countryside</h3>
+                    <p>The Front loses contact with most outlying detachments. Al-Najafi disappears.</p>
+                  </div>
+                </li>
+                <li data-place="Syria">
+                  <span class="timeline__date mono">Feb 2025</span>
+                  <div><h3>Syria</h3>
+                    <p>A recording of al-Najafi circulates among the scattered survivors.</p>
+                  </div>
+                </li>
+                <li data-place="Northern Yemen">
+                  <span class="timeline__date mono">Late 2025</span>
+                  <div><h3>Northern Yemen</h3>
+                    <p>Two commanders stay in Homs as the remaining contingent joins Ansar Allah.</p>
+                  </div>
+                </li>
+                <li aria-current="step" data-place="Sa’dah">
+                  <span class="timeline__date mono">2026</span>
+                  <div><h3>Sa’dah, Yemen <span class="timeline__now mono">Current</span></h3>
+                    <p>Al-Najafi extends the six-month deployment indefinitely.</p>
+                  </div>
+                </li>
+              </ol>
+              <h2 class="chapter mono" id="gallery" tabindex="-1">07 // Field photography</h2>
+              <div class="field-gallery" role="group" aria-labelledby="gallery">
+                <div class="field-gallery__empty">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="1"/>
+                    <circle cx="8" cy="9" r="1.8"/>
+                    <path d="m2 18 5-5 3 3 6-7 6 7"/>
+                  </svg>
+                  No photographs on file
+                </div>
+              </div>
+              <h2 class="chapter mono" id="map" tabindex="-1">08 // Deployment map</h2>
+              <div class="deployment-map sector">
+                <div class="map-view">
+                  <img src="assets/sector-saadah.svg" width="680" height="340" alt="Sa’dah campaign with Saudi forces to the north and GREENFOR to the south">
+                  <span class="map-point" style="left:32.6%;top:43.4%" aria-hidden="true"></span>
+                  <span class="map-north mono" aria-hidden="true">↑ N</span>
+                </div>
+                <div class="map-key"><span>▨ Contested</span><span>┄ Contact line</span><span>➜ Movement</span></div>
+                <div class="map-bar">
+                  <strong aria-live="polite">Sa’dah, Yemen</strong>
+                  <select aria-label="Show deployment on map" hidden></select>
+                </div>
+              </div>
+              <small class="map-note">Fictional campaign sectors and movements · Schematic, not to scale. Regional maps from <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
             </div>
           </div>
         </article>
@@ -113,6 +207,7 @@
     </div>
   </footer>
 
+  <script src="deployment-map.js"></script>
   <script src="navigation.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
